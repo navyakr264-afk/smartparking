@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bhoomi - IoT Smart Parking Dashboard</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dark-mode">
+
+    <!-- Top Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom py-3">
+        <div class="container px-4">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <div class="brand-icon-wrapper me-3">
+                    <i class="bi bi-p-circle-fill brand-icon"></i>
+                </div>
+                <div>
+                    <span class="brand-title">BHOOMI</span>
+                    <span class="brand-subtitle d-block">Smart Parking Management System</span>
+                </div>
+            </a>
+            <div class="d-flex align-items-center ms-auto">
+                <!-- Status Badge -->
+                <div class="connection-status me-3 d-none d-md-flex align-items-center">
+                    <span class="status-dot pulsing-green-dot me-2"></span>
+                    <span class="status-text text-muted small">Live updates active</span>
+                </div>
+                <!-- Mode Indicator -->
+                <span id="system-badge" class="badge badge-glow bg-success py-2 px-3 rounded-pill text-uppercase">
+                    Available
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Dashboard Container -->
+    <main class="container py-4 px-4">
+        
+        <!-- Metrics Row -->
+        <div class="row g-4 mb-4">
+            
+            <!-- Total Slots Card -->
+            <div class="col-xl-3 col-md-6">
+                <div class="card metric-card h-100 border-0 shadow-sm glass-card">
+                    <div class="card-body d-flex flex-column justify-content-between p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="metric-icon-box bg-primary-transparent text-primary">
+                                <i class="bi bi-layers-fill"></i>
+                            </div>
+                            <span class="metric-label text-muted">Total Capacity</span>
+                        </div>
+                        <div class="metric-value-wrapper">
+                            <h2 class="metric-value text-white mb-0" id="total-slots">10</h2>
+                            <p class="metric-desc text-muted mb-0 small mt-1">Configured limit</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Occupied Slots Card -->
+            <div class="col-xl-3 col-md-6">
+                <div class="card metric-card h-100 border-0 shadow-sm glass-card">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="metric-icon-box bg-danger-transparent text-danger">
+                                <i class="bi bi-car-front-fill"></i>
+                            </div>
+                            <span class="metric-label text-muted">Occupied Slots</span>
+                        </div>
+                        <div class="metric-value-wrapper">
+                            <h2 class="metric-value text-white mb-0" id="occupied-slots">0</h2>
+                            <!-- Progress Bar -->
+                            <div class="progress progress-custom mt-3 mb-1" style="height: 6px;">
+                                <div id="occupied-progress" class="progress-bar bg-danger" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center text-muted small mt-1">
+                                <span id="occupied-percent">0% filled</span>
+                                <span class="small" id="last-updated-text">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Available Slots Card -->
+            <div class="col-xl-3 col-md-6">
+                <div class="card metric-card h-100 border-0 shadow-sm glass-card">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="metric-icon-box bg-success-transparent text-success">
+                                <i class="bi bi-check-circle-fill"></i>
+                            </div>
+                            <span class="metric-label text-muted">Available Slots</span>
+                        </div>
+                        <div class="metric-value-wrapper">
+                            <h2 class="metric-value text-white mb-0" id="available-slots">10</h2>
+                            <!-- Progress Bar -->
+                            <div class="progress progress-custom mt-3 mb-1" style="height: 6px;">
+                                <div id="available-progress" class="progress-bar bg-success" role="progressbar" style="width: 100%" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center text-muted small mt-1">
+                                <span id="available-percent">100% free</span>
+                                <span>Real-time status</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Indicator Card -->
+            <div class="col-xl-3 col-md-6">
+                <div class="card metric-card h-100 border-0 shadow-sm glass-card">
+                    <div class="card-body d-flex flex-column justify-content-between p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="metric-icon-box" id="status-icon-box">
+                                <i class="bi bi-info-circle-fill" id="status-icon"></i>
+                            </div>
+                            <span class="metric-label text-muted">Lot Status</span>
+                        </div>
+                        <div class="metric-value-wrapper">
+                            <h2 class="metric-value text-white text-uppercase mb-0" id="status-text">AVAILABLE</h2>
+                            <p class="metric-desc text-muted mb-0 small mt-1 d-flex align-items-center">
+                                <span class="indicator-glow-ring me-2 bg-success" id="status-glow-indicator"></span>
+                                <span id="status-detail-text">Spaces are ready for parking</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Layout Split -->
+        <div class="row g-4">
+            
+            <!-- Left Side: Interactive Parking Map -->
+            <div class="col-lg-7 col-xl-8">
+                <div class="card border-0 shadow-sm glass-card mb-4 h-100">
+                    <div class="card-header border-0 bg-transparent pt-4 px-4 pb-0 d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="card-title text-white mb-1">Visual Parking Map</h4>
+                            <p class="text-muted small mb-0">Dynamic representation of parking availability</p>
+                        </div>
+                        <div class="legend d-flex gap-3">
+                            <span class="small text-muted d-flex align-items-center">
+                                <span class="legend-box bg-slot-free me-2"></span> Free
+                            </span>
+                            <span class="small text-muted d-flex align-items-center">
+                                <span class="legend-box bg-slot-occupied me-2"></span> Occupied
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="card-body p-4 d-flex align-items-center justify-content-center">
+                        <!-- Parking Grid Container -->
+                        <div class="parking-lot-visual w-100">
+                            <div class="parking-driveway text-center py-2 mb-4 text-uppercase tracking-wide small text-muted">
+                                <i class="bi bi-arrow-left-right me-2"></i> Driveway / Lane <i class="bi bi-arrow-left-right ms-2"></i>
+                            </div>
+                            <!-- 10 Slots Grid -->
+                            <div class="row row-cols-2 row-cols-sm-5 g-3 px-2" id="parking-grid">
+                                <!-- Generated Dynamically by JS -->
+                                <div class="col">
+                                    <div class="parking-slot active-slot">
+                                        <span class="slot-num text-muted">1</span>
+                                        <div class="car-wrapper"><i class="bi bi-car-front-fill"></i></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Recent Activity Logs -->
+            <div class="col-lg-5 col-xl-4">
+                <div class="card border-0 shadow-sm glass-card h-100">
+                    <div class="card-header border-0 bg-transparent pt-4 px-4 pb-0 d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="card-title text-white mb-1">Activity Logs</h4>
+                            <p class="text-muted small mb-0">Recent entry/exit events</p>
+                        </div>
+                        <span class="badge bg-secondary rounded-pill" id="log-count">0 events</span>
+                    </div>
+                    <div class="card-body p-4">
+                        <!-- Scrollable log container -->
+                        <div class="log-container-scroll" style="max-height: 380px; overflow-y: auto;">
+                            <div class="list-group list-group-flush gap-2" id="logs-list">
+                                <!-- Logs populated by JS -->
+                                <div class="text-center py-4 text-muted">
+                                    <div class="spinner-border spinner-border-sm text-primary mb-2" role="status"></div>
+                                    <p class="mb-0 small">Fetching logs...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Demonstration/Simulation Control Panel -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm glass-card border-left-accent">
+                    <div class="card-body p-4">
+                        <div class="row align-items-center">
+                            <div class="col-xl-7 col-lg-6 mb-3 mb-lg-0">
+                                <h5 class="text-white mb-1"><i class="bi bi-sliders me-2 text-warning"></i>Demonstration & Simulation Console</h5>
+                                <p class="text-muted mb-0 small">
+                                    No physical Arduino connected? Use the simulation controls below to trigger vehicle entry and exit events manually and test dashboard responsiveness, capacity limits, and logging.
+                                </p>
+                            </div>
+                            <div class="col-xl-5 col-lg-6 d-flex gap-3 justify-content-lg-end">
+                                <button class="btn btn-simulate-entry flex-fill py-2 px-3 text-uppercase font-weight-bold" id="btn-simulate-entry">
+                                    <i class="bi bi-box-arrow-in-right me-2"></i> Simulate Entry
+                                </button>
+                                <button class="btn btn-simulate-exit flex-fill py-2 px-3 text-uppercase font-weight-bold" id="btn-simulate-exit">
+                                    <i class="bi bi-box-arrow-left-out me-2"></i> Simulate Exit
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer mt-auto py-3 bg-dark-footer text-center">
+        <div class="container px-4">
+            <span class="text-muted small">
+                <strong>Bhoomi</strong> Smart Parking Management System &copy; 2026. Made with <i class="bi bi-heart-fill text-danger mx-1"></i> for IoT Applications.
+            </span>
+        </div>
+    </footer>
+
+    <!-- Bootstrap Bundle with Popper JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JavaScript -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
